@@ -94,7 +94,7 @@ sequenceDiagram
   R->>A: build_tree — map string FrameId into arena usize
   R->>A: compute_relative_state(camera.frame, object.frame)
   A-->>R: RefFrameState in camera coordinates
-  Note over R: unresolved id is LOUD (PR #68), then project, LOD, rasterize
+  Note over R: unresolved id is LOUD (PR 68), then project, LOD, rasterize
 ```
 
 Each seam and what it does to frame information:
@@ -160,7 +160,7 @@ flowchart TB
     N4["attitude: raw DQuat, carries no from/to frame"]
     N5["unresolved frame id: silent 'else continue' (culled)"]
   end
-  subgraph TGT["PR #68 TARGET"]
+  subgraph TGT["PR 68 TARGET"]
     T1["FrameRecord gains kind: FrameKind<br/>(closed enum + Other(String) tail)"]
     T2["classify producer kind-string into FrameKind at ingest"]
     T3["typed compute_relative_state_typed at FIXED sites<br/>+ the rotating-frame proof test"]
@@ -168,22 +168,22 @@ flowchart TB
     T5["unresolved id is LOUD: warn + visible orphan marker"]
   end
 
-  NOW -->|"#10 FrameKind migration"| T1
-  NOW -->|"#10 classify-on-ingest"| T2
-  NOW -->|"#11 proof test"| T3
+  NOW -->|"issue 10: FrameKind migration"| T1
+  NOW -->|"issue 10: classify-on-ingest"| T2
+  NOW -->|"issue 11: proof test"| T3
   NOW -->|"P2"| T4
-  NOW -->|"#8 loud frames"| T5
+  NOW -->|"issue 8: loud frames"| T5
 ```
 
 > **Today, core uses *only* astrodyn's untyped layer, with string `FrameId`
 > everywhere and every frame flattened to `Inertial`/identity.** `FrameKind`, the
 > typed bridge at fixed sites, loud unresolved frames, and real orientation are all
-> **designed (PR #68) but not yet implemented**. So the "typing" in core today is,
+> **designed (PR 68) but not yet implemented**. So the "typing" in core today is,
 > in practice, *none* — the safety lives entirely in producers (which don't exist
 > yet either). That is exactly why PR #68 adds the `FrameKind` category layer and a
 > pre-P2 proof test.
 
-### 5.3 What the `FrameKind` layer does and doesn't buy (PR #68)
+### 5.3 What the `FrameKind` layer does and doesn't buy (PR 68)
 
 ```mermaid
 flowchart LR
@@ -254,7 +254,7 @@ the camera hold the *handle*; the *classification* lives on the node.
 flowchart LR
   SNAP["snapshot: FrameRecords + SceneObjects"] --> BKT["bucket objects by FrameId"]
   BKT --> RES{"frame id resolves<br/>in the FrameTree?"}
-  RES -->|no| LOUD["LOUD: warn + orphan marker (PR #68)<br/>(today: silent cull)"]
+  RES -->|no| LOUD["LOUD: warn + orphan marker (PR 68)<br/>(today: silent cull)"]
   RES -->|yes| ONCE["resolve ONCE per occupied frame<br/>compute_relative_state(camera.frame, F)"]
   ONCE --> APP["apply transform to every object/vertex in F"]
   APP --> PRJ["project + log-depth + LOD + rasterize"]
